@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load ticket_tags %}
+{% block title %}{{ device }} · IT Destek{% endblock %}
+{% block content %}
+<a href="{% url 'devices:list' %}">Tüm cihazlar</a>
+<h1 class="h3 mt-2 text-break">{{ device.name }} <span class="text-secondary fw-normal">{{ device.asset_tag }}</span></h1>
+<p><span class="durum cihaz-{{ device.status }}">{{ device.get_status_display }}</span></p>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <h2 class="h5">Bu cihazın arızaları</h2>
+    {% if tickets %}
+    <ul class="list-group mb-4">
+      {% for ticket in tickets %}
+      <li class="list-group-item d-flex flex-wrap gap-2 align-items-center">
+        <a class="me-auto text-break" href="{% url 'tickets:detail' ticket.pk %}">#{{ ticket.pk }} {{ ticket.title }}</a>
+        {% sla_badge ticket %} <span class="durum durum-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="text-secondary mb-4">Bu cihaz için arıza kaydı yok.</p>{% endif %}
+
+    {% if history is not None %}
+    <h2 class="h5">Zimmet geçmişi</h2>
+    {% if history %}
+    <div class="tablo bg-white border rounded-3">
+      <table class="table mb-0">
+        <thead><tr><th>Kişi</th><th>Verildi</th><th>İade</th></tr></thead>
+        <tbody>{% for item in history %}
+        <tr><td>{{ item.user }}</td><td>{{ item.assigned_at|date:"j M Y" }}</td>
+          <td>{% if item.returned_at %}{{ item.returned_at|date:"j M Y" }}{% else %}<b>Hâlâ üzerinde</b>{% endif %}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}<p class="text-secondary">Bu cihaz henüz kimseye verilmemiş.</p>{% endif %}
+    {% endif %}
+  </div>
+
+  <aside class="col-lg-4">
+    <dl class="bg-white border rounded-3 p-4 mb-4">
+      <dt>Kimde</dt><dd>{% if current %}{{ current.user }}{% else %}Kimsede değil{% endif %}</dd>
+      <dt>Tür</dt><dd>{{ device.get_type_display }}</dd>
+      <dt>Seri no</dt><dd class="mb-0 text-break">{{ device.serial_number|default:"Girilmemiş" }}</dd>
+    </dl>
+    {% if user.is_manager %}
+    <div class="bg-white border rounded-3 p-4 d-grid gap-3">
+      {% if current %}
+      <form method="post" action="{% url 'devices:return' device.pk %}">{% csrf_token %}
+        <button class="btn btn-primary w-100">İade al</button>
+      </form>
+      {% elif device.status == "AVAILABLE" %}
+      <form method="post" action="{% url 'devices:assign' device.pk %}">{% csrf_token %}
+        <label class="form-label" for="user">Kime verilecek?</label>
+        <select class="form-select mb-2" id="user" name="user" required>
+          <option value="">Kişi seç</option>
+          {% for person in people %}<option value="{{ person.pk }}">{{ person }}{% if person.department %} ({{ person.department }}){% endif %}</option>{% endfor %}
+        </select>
+        <button class="btn btn-primary w-100">Zimmetle</button>
+      </form>
+      {% else %}
+      <p class="mb-0">Bu cihazı zimmetlemek için önce durumunu "Boşta" yapın.</p>
+      {% endif %}
+      <a class="btn btn-outline-secondary" href="{% url 'devices:edit' device.pk %}">Bilgileri düzenle</a>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

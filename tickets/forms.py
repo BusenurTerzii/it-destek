@@ -1,5 +1,6 @@
 from django import forms
 
+from config.forms import add_bootstrap
 from devices.models import Device
 from devices.services import devices_of
 
@@ -25,6 +26,4 @@ class TicketForm(forms.ModelForm):
         device.error_messages["invalid_choice"] = (
             "Bu cihaz artık üzerinizde görünmüyor. Cihazı yeniden seçin."
         )
-        for name, field in self.fields.items():
-            css = "form-select" if isinstance(field, forms.ChoiceField | forms.ModelChoiceField) else "form-control"
-            field.widget.attrs["class"] = css + (" is-invalid" if name in self.errors else "")
+        add_bootstrap(self)

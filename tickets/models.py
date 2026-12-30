@@ -2,9 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from config.text import normalize
 from devices.models import Device
-
-from .text import normalize
 
 
 class Ticket(models.Model):

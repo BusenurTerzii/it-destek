@@ -11,7 +11,11 @@
 {% if user.is_authenticated %}
 <header class="ust-cubuk text-white">
   <div class="container d-flex flex-wrap align-items-center gap-3 py-2">
-    <a class="fw-semibold fs-5 text-white text-decoration-none me-auto" href="{% url 'tickets:list' %}">IT Destek</a>
+    <a class="fw-semibold fs-5 text-white text-decoration-none" href="{% url 'tickets:list' %}">IT Destek</a>
+    <nav class="ust-menu d-flex gap-3 me-auto" aria-label="Ana menü">
+      <a href="{% url 'tickets:list' %}"{% if request.resolver_match.app_name == "tickets" %} aria-current="page"{% endif %}>Arızalar</a>
+      <a href="{% url 'devices:list' %}"{% if request.resolver_match.app_name == "devices" %} aria-current="page"{% endif %}>Cihazlar</a>
+    </nav>
     <span>{{ user }} <span class="opacity-75">({{ user.get_role_display }})</span></span>
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}
       <button class="btn btn-sm btn-outline-light">Çıkış yap</button>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if device %}Cihazı düzenle{% else %}Cihaz ekle{% endif %} · IT Destek{% endblock %}
+{% block content %}
+<div class="dar">
+  <h1 class="h3 mb-3">{% if device %}{{ device.asset_tag }} cihazını düzenle{% else %}Cihaz ekle{% endif %}</h1>
+  <form method="post" class="bg-white border rounded-3 p-4">
+    {% csrf_token %}
+    {% include "_form_fields.html" %}
+    <button class="btn btn-primary">Kaydet</button>
+    <a class="btn btn-link" href="{% if device %}{% url 'devices:detail' device.pk %}{% else %}{% url 'devices:list' %}{% endif %}">Vazgeç</a>
+  </form>
+</div>
+{% endblock %}

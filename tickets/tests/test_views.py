@@ -7,12 +7,12 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import User
+from config.text import normalize
 from devices.models import Device
 from devices.services import assign_device, return_device
 from tickets import services
 from tickets.models import Ticket
 from tickets.templatetags.ticket_tags import sla_text
-from tickets.text import normalize
 
 
 class NormalizeTests(SimpleTestCase):

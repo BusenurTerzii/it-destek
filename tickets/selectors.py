@@ -2,8 +2,9 @@
 
 from django.db.models import Case, F, Q, When
 
+from config.text import normalize
+
 from .models import Ticket
-from .text import normalize
 
 
 def visible_tickets(user):

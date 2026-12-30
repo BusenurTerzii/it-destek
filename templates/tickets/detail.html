@@ -58,7 +58,7 @@
       <dt>Bildiren</dt><dd>{{ ticket.requester }}{% if ticket.requester.department %} ({{ ticket.requester.department }}){% endif %}</dd>
       <dt>Görevli</dt><dd>{{ ticket.assignee|default:"Henüz üstlenilmedi" }}</dd>
       <dt>Kategori</dt><dd>{{ ticket.get_category_display }}</dd>
-      <dt>Cihaz</dt><dd>{{ ticket.device|default:"Belirtilmedi" }}</dd>
+      <dt>Cihaz</dt><dd>{% if ticket.device and user.is_agent %}<a href="{% url 'devices:detail' ticket.device_id %}">{{ ticket.device }}</a>{% else %}{{ ticket.device|default:"Belirtilmedi" }}{% endif %}</dd>
       <dt>Son tarih</dt><dd class="mb-0">{{ ticket.due_at|date:"j M Y H:i" }}</dd>
     </dl>
 

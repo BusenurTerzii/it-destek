@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Cihazlar · IT Destek{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0 me-auto">{% if user.is_agent %}Cihazlar{% else %}Cihazlarım{% endif %}</h1>
+  {% if user.is_manager %}<a class="btn btn-primary" href="{% url 'devices:new' %}">Cihaz ekle</a>{% endif %}
+</div>
+
+{% if user.is_agent %}
+<form class="row g-2 mb-3" method="get" role="search">
+  <div class="col-12 col-md">
+    <input class="form-control" type="search" name="q" value="{{ request.GET.q }}"
+           placeholder="Demirbaş no, ad veya seri no" aria-label="Ara">
+  </div>
+  <div class="col-6 col-md-auto">
+    <select class="form-select" name="type" aria-label="Tür">
+      <option value="">Tüm türler</option>
+      {% for value, label in types %}<option value="{{ value }}"{% if request.GET.type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-auto">
+    <select class="form-select" name="status" aria-label="Durum">
+      <option value="">Tüm durumlar</option>
+      {% for value, label in statuses %}<option value="{{ value }}"{% if request.GET.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Süz</button></div>
+</form>
+{% endif %}
+
+{% if page.object_list %}
+<div class="tablo bg-white border rounded-3">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Cihaz</th><th class="d-none d-md-table-cell">Tür</th><th>Durum</th><th>Kimde</th></tr></thead>
+    <tbody>
+    {% for device in page %}
+    <tr>
+      <td class="text-break"><a class="fw-semibold" href="{% url 'devices:detail' device.pk %}">{{ device.name }}</a>
+        <div class="small text-secondary">{{ device.asset_tag }}</div></td>
+      <td class="d-none d-md-table-cell">{{ device.get_type_display }}</td>
+      <td><span class="durum cihaz-{{ device.status }}">{{ device.get_status_display }}</span></td>
+      <td>{% for assignment in device.open_assignments %}{{ assignment.user }}{% empty %}-{% endfor %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "_pagination.html" %}
+{% else %}
+<div class="bg-white border rounded-3 p-5 text-center">
+  {% if request.GET %}
+  <p class="mb-2">Bu aramaya uyan cihaz yok.</p><a href="{% url 'devices:list' %}">Süzgeçleri temizle</a>
+  {% elif user.is_agent %}<p class="mb-0">Henüz cihaz eklenmemiş.</p>
+  {% else %}<p class="mb-0">Üzerinize zimmetli cihaz yok.</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

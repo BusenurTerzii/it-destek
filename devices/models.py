@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
+from config.text import normalize
+
 
 class Device(models.Model):
     class Type(models.TextChoices):
@@ -24,6 +26,8 @@ class Device(models.Model):
     serial_number = models.CharField("seri no", max_length=100, blank=True)
     status = models.CharField("durum", max_length=10, choices=Status.choices, default=Status.AVAILABLE)
 
+    search_text = models.TextField(editable=False, default="")
+
     class Meta:
         verbose_name = "cihaz"
         verbose_name_plural = "cihazlar"
@@ -33,6 +37,10 @@ class Device(models.Model):
     def current_assignment(self):
         """Cihaz şu an kimdeyse o zimmet kaydı, kimsede değilse None."""
         return self.assignments.filter(returned_at__isnull=True).first()
+
+    def save(self, *args, **kwargs):
+        self.search_text = normalize(f"{self.asset_tag} {self.name} {self.serial_number}")
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.asset_tag} · {self.name}"
