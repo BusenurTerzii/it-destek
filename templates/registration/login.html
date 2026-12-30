@@ -18,5 +18,18 @@
            autocomplete="current-password" required>
     <button class="btn btn-primary w-100">Giriş yap</button>
   </form>
+  {% if demo_roles %}
+  <section class="mt-4">
+    <h2 class="h6">Hesabın yok mu? Demoyu dene</h2>
+    <p class="small text-secondary">Kişiler ve kayıtlar uydurmadır, her gün sıfırlanır. Gerçek bilgi girme.</p>
+    <div class="d-grid gap-2">
+      {% for slug, label in demo_roles %}
+      <form method="post" action="{% url 'demo_login' slug %}">{% csrf_token %}
+        <button class="btn btn-outline-secondary w-100">{{ label }} olarak dene</button>
+      </form>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

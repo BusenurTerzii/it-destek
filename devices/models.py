@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 from config.text import normalize
 
@@ -26,6 +27,7 @@ class Device(models.Model):
     serial_number = models.CharField("seri no", max_length=100, blank=True)
     status = models.CharField("durum", max_length=10, choices=Status.choices, default=Status.AVAILABLE)
 
+    is_demo = models.BooleanField(editable=False, default=False)
     search_text = models.TextField(editable=False, default="")
 
     class Meta:
@@ -59,7 +61,7 @@ class DeviceAssignment(models.Model):
     assigned_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, models.PROTECT, related_name="+", verbose_name="zimmetleyen"
     )
-    assigned_at = models.DateTimeField("zimmet tarihi", auto_now_add=True)
+    assigned_at = models.DateTimeField("zimmet tarihi", default=timezone.now, editable=False)
     returned_at = models.DateTimeField("iade tarihi", null=True, blank=True)
     returned_to = models.ForeignKey(
         settings.AUTH_USER_MODEL, models.PROTECT, null=True, blank=True, related_name="+",

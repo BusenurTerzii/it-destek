@@ -139,6 +139,9 @@ Arayüz Türkçedir ve telefonda da kullanılabilir. Durumlar yalnızca renkle d
 ## 11. Demo güvenliği
 
 - `seed_demo` komutu uydurma kişilerle yaklaşık 12 kullanıcı, 25 cihaz ve 60 kayıt oluşturur. Yeniden çalıştırılınca demo verisini sıfırlar.
+- Demo düğmesine basıldığında veri yoksa veya 24 saatten eskiyse kendiliğinden yenilenir. Böylece "son 30 gün" grafikleri boşalmaz, ziyaretçilerin yazdıkları kalıcı olmaz.
+- Demo cihazları `Device.is_demo` ile işaretlenir. Demo ziyaretçisinin eklediği cihaz da işaretlenir ve yenilemede silinir.
+- Demo yöneticisi sistemdeki bütün kayıtları görür. Bu yüzden `DEMO_MODE=1` olan bir siteye gerçek veri girilmez.
 - Demo düğmeleri yalnızca `DEMO_MODE=1` iken görünür ve yalnızca `is_demo` kullanıcılarıyla giriş yapar.
 - Demo hesapları Django yönetim paneline giremez, parola değiştiremez.
 - Giriş sayfasında "Bu bir demodur, gerçek bilgi girmeyin" uyarısı bulunur.

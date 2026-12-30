@@ -43,6 +43,7 @@ def device_detail(request, pk):
 def device_new(request):
     form = DeviceForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
+        form.instance.is_demo = request.user.is_demo  # demo ziyaretçisinin eklediği cihaz sonra silinir
         device = form.save()
         messages.success(request, "Cihaz eklendi.")
         return redirect("devices:detail", device.pk)

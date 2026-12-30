@@ -69,7 +69,7 @@ class TicketComment(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+", verbose_name="yazan")
     body = models.TextField("not", max_length=5000)
     is_internal = models.BooleanField("yalnızca IT ekibi görür", default=False)
-    created_at = models.DateTimeField("tarih", auto_now_add=True)
+    created_at = models.DateTimeField("tarih", default=timezone.now, editable=False)
 
     class Meta:
         verbose_name = "not"
@@ -92,7 +92,7 @@ class TicketEvent(models.Model):
     action = models.CharField("işlem", max_length=10, choices=Action.choices)
     old_value = models.TextField("eski değer", blank=True)
     new_value = models.TextField("yeni değer", blank=True)
-    created_at = models.DateTimeField("tarih", auto_now_add=True)
+    created_at = models.DateTimeField("tarih", default=timezone.now, editable=False)
 
     class Meta:
         verbose_name = "geçmiş kaydı"

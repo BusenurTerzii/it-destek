@@ -10,6 +10,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Geliştirme modu. manage.py bilgisayarda bunu açar, canlı sunucuda kapalıdır.
 DEBUG = os.environ.get("DEBUG") == "1"
 
+# Giriş sayfasında "olarak dene" düğmelerini gösterir
+DEMO_MODE = os.environ.get("DEMO_MODE", "1" if DEBUG else "0") == "1"
+
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
 if not SECRET_KEY:
     if not DEBUG:
@@ -37,6 +40,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.middleware.DemoAdminBlock",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
