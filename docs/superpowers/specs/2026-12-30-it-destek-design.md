@@ -67,7 +67,7 @@ Kullanıcıları site sahibi, Django yönetim panelinden ekler.
 
 - **User**: Django'nun `AbstractUser` modeli. Ek alanlar: `role` (EMPLOYEE, AGENT, MANAGER), `department` (metin), `is_demo`.
 - **Device**: `asset_tag` (benzersiz demirbaş no), `name`, `type` (dizüstü, masaüstü, monitör, yazıcı, telefon, diğer), `serial_number` (isteğe bağlı), `status` (AVAILABLE, ASSIGNED, IN_REPAIR, RETIRED).
-- **DeviceAssignment**: `device`, `user`, `assigned_at`, `returned_at` (boşsa hâlâ zimmetli), `assigned_by`.
+- **DeviceAssignment**: `device`, `user`, `assigned_at`, `returned_at` (boşsa hâlâ zimmetli), `assigned_by`, `returned_to` (iadeyi alan).
 - **Ticket**: `title`, `description`, `category` (donanım, yazılım, ağ, hesap/erişim, diğer), `priority`, `status`, `requester`, `assignee` (boş olabilir), `device` (boş olabilir), `created_at`, `due_at`, `resolved_at`, `resolution`.
 - **TicketComment**: `ticket`, `author`, `body`, `is_internal`, `created_at`.
 - **TicketEvent**: `ticket`, `actor`, `action`, `old_value`, `new_value`, `created_at`. Yalnızca eklenir, arayüzden değiştirilemez.
