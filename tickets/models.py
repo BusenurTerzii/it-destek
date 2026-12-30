@@ -4,6 +4,8 @@ from django.utils import timezone
 
 from devices.models import Device
 
+from .text import normalize
+
 
 class Ticket(models.Model):
     """Bir arıza kaydı."""
@@ -47,12 +49,17 @@ class Ticket(models.Model):
     due_at = models.DateTimeField("son tarih")
     resolved_at = models.DateTimeField("çözüm tarihi", null=True, blank=True)
     resolution = models.TextField("çözüm", max_length=5000, blank=True)
+    search_text = models.TextField(editable=False, default="")
 
     class Meta:
         verbose_name = "arıza kaydı"
         verbose_name_plural = "arıza kayıtları"
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["status", "due_at"])]
+
+    def save(self, *args, **kwargs):
+        self.search_text = normalize(f"{self.title} {self.description}")
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"#{self.pk} {self.title}"

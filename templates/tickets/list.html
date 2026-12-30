@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load ticket_tags %}
+{% block title %}Arızalar · IT Destek{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0 me-auto">{% if user.is_agent %}Arıza kayıtları{% else %}Arızalarım{% endif %}</h1>
+  <a class="btn btn-primary" href="{% url 'tickets:new' %}">Arıza bildir</a>
+</div>
+
+<form class="row g-2 mb-3" method="get" role="search">
+  <div class="col-12 col-md">
+    <input class="form-control" type="search" name="q" value="{{ request.GET.q }}"
+           placeholder="Başlık, açıklama veya #numara" aria-label="Ara">
+  </div>
+  <div class="col-6 col-md-auto">
+    <select class="form-select" name="status" aria-label="Durum">
+      <option value="">Tüm durumlar</option>
+      {% for value, label in statuses %}<option value="{{ value }}"{% if request.GET.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-auto">
+    <select class="form-select" name="priority" aria-label="Öncelik">
+      <option value="">Tüm öncelikler</option>
+      {% for value, label in priorities %}<option value="{{ value }}"{% if request.GET.priority == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if user.is_agent %}
+  <div class="col-auto d-flex align-items-center">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="mine" value="1" id="mine"{% if request.GET.mine %} checked{% endif %}>
+      <label class="form-check-label" for="mine">Bana atanan</label>
+    </div>
+  </div>
+  {% endif %}
+  <div class="col-auto"><button class="btn btn-outline-secondary">Süz</button></div>
+</form>
+
+{% if page.object_list %}
+<div class="tablo bg-white border rounded-3">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr>
+      <th class="d-none d-md-table-cell">No</th><th>Arıza</th><th class="d-none d-md-table-cell">Öncelik</th>
+      <th>Durum</th><th class="d-none d-md-table-cell">Görevli</th><th class="d-none d-md-table-cell">Süre</th>
+    </tr></thead>
+    <tbody>
+    {% for ticket in page %}
+    <tr>
+      <td class="d-none d-md-table-cell text-secondary">#{{ ticket.pk }}</td>
+      <td class="text-break">
+        <a class="fw-semibold" href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a>
+        <div class="small text-secondary">{% if user.is_agent %}{{ ticket.requester }} · {% endif %}{{ ticket.created_at|date:"j M H:i" }}</div>
+        <div class="d-md-none small">{{ ticket.get_priority_display }} · {% sla_badge ticket %}</div>
+      </td>
+      <td class="d-none d-md-table-cell"><span class="oncelik oncelik-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+      <td><span class="durum durum-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+      <td class="d-none d-md-table-cell">{{ ticket.assignee|default:"-" }}</td>
+      <td class="d-none d-md-table-cell">{% sla_badge ticket %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Sayfalar">
+  {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Önceki</a>{% else %}<span></span>{% endif %}
+  <span class="text-secondary">Sayfa {{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Sonraki</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="bg-white border rounded-3 p-5 text-center">
+  {% if request.GET %}
+  <p class="mb-2">Bu aramaya uyan kayıt yok.</p><a href="{% url 'tickets:list' %}">Süzgeçleri temizle</a>
+  {% else %}
+  <p class="mb-0">Henüz arıza kaydı yok. Bir sorun yaşarsan "Arıza bildir" düğmesini kullan.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

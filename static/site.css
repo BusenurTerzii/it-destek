@@ -20,3 +20,32 @@
 .giris { max-width: 24rem; }
 .form-control { background-color: #fff; }
 .form-control:focus { background-color: #fff; }
+a { color: var(--marka); }
+.dar { max-width: 40rem; }
+.form-select { background-color: #fff; }
+
+/* Durum, öncelik ve süre: renk tek başına anlam taşımaz, yazı her zaman var */
+.durum, .sla { white-space: nowrap; }
+.durum { padding: .2rem .55rem; border-radius: .4rem; font-size: .875rem; font-weight: 600; }
+.durum-NEW { background: #dbe8fb; color: #1b4583; }
+.durum-IN_PROGRESS { background: #fdebc8; color: #704600; }
+.durum-RESOLVED { background: #d5ede2; color: #0f5138; }
+.oncelik-HIGH, .oncelik-CRITICAL { font-weight: 700; }
+.oncelik-CRITICAL { color: #a61b1b; }
+.sla-late, .sla-missed { color: #a61b1b; }
+.sla-late { font-weight: 700; }
+.sla-warning { color: #8a4b00; font-weight: 600; }
+.sla-ok, .sla-met { color: #4b5a56; }
+
+/* Kayıt geçmişi */
+.cizelge > li { margin-bottom: .75rem; }
+.olay { padding-left: 1rem; }
+.not { background: #fff; border: 1px solid #dee2e6; border-radius: .5rem; padding: .75rem 1rem; }
+.not p:last-child { margin-bottom: 0; }
+.not-ic { background: #fff8e6; border-color: #ecd79c; }
+dt { font-weight: 400; font-size: .875rem; color: #5c6b67; }
+
+.table { --bs-table-bg: #fff; }
+.tablo { overflow: hidden; }
+.form-check-input:not(:checked) { background-color: #fff; border-color: #7b8a86; }
+.form-check-input:checked { background-color: var(--marka); border-color: var(--marka); }

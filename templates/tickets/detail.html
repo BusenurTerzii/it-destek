@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load ticket_tags %}
+{% block title %}#{{ ticket.pk }} {{ ticket.title }} · IT Destek{% endblock %}
+{% block content %}
+<a href="{% url 'tickets:list' %}">Tüm kayıtlar</a>
+<h1 class="h3 mt-2 text-break"><span class="text-secondary fw-normal">#{{ ticket.pk }}</span> {{ ticket.title }}</h1>
+<p class="d-flex flex-wrap gap-3 align-items-center">
+  <span class="durum durum-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+  <span class="oncelik oncelik-{{ ticket.priority }}">{{ ticket.get_priority_display }} öncelik</span>
+  {% sla_badge ticket %}
+</p>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="bg-white border rounded-3 p-4 mb-4 text-break">
+      <h2 class="h6 text-secondary">Açıklama</h2>
+      {{ ticket.description|linebreaks }}
+      {% if ticket.resolution %}
+      <h2 class="h6 text-secondary border-top pt-3">Çözüm</h2>
+      {{ ticket.resolution|linebreaks }}
+      {% endif %}
+    </section>
+
+    <h2 class="h5">Geçmiş ve notlar</h2>
+    <ol class="cizelge list-unstyled">
+      <li class="olay"><b>{{ ticket.requester }}</b> kaydı açtı <time class="text-secondary small">{{ ticket.created_at|date:"j M Y H:i" }}</time></li>
+      {% for item in timeline %}
+      {% if item.action %}
+      <li class="olay text-break"><b>{{ item.actor }}</b> {{ item.get_action_display }}{% if item.action == "PRIORITY" %}: {{ item.old_value }} → {{ item.new_value }}{% elif item.action == "ASSIGNED" %}: {{ item.old_value|default:"atanmamış" }} → {{ item.new_value }}{% elif item.action == "RESOLVED" %}: {{ item.new_value }}{% endif %}
+        <time class="text-secondary small">{{ item.created_at|date:"j M Y H:i" }}</time></li>
+      {% else %}
+      <li class="not text-break{% if item.is_internal %} not-ic{% endif %}">
+        <div class="small text-secondary"><b class="text-body">{{ item.author }}</b> {{ item.created_at|date:"j M Y H:i" }}{% if item.is_internal %} · <b>Yalnızca IT ekibi görür</b>{% endif %}</div>
+        {{ item.body|linebreaks }}
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ol>
+
+    <form method="post" action="{% url 'tickets:comment' ticket.pk %}" class="bg-white border rounded-3 p-3">
+      {% csrf_token %}
+      <label class="form-label" for="body">Not ekle</label>
+      <textarea class="form-control mb-2" id="body" name="body" rows="3" maxlength="5000" required></textarea>
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <button class="btn btn-outline-secondary">Notu gönder</button>
+        {% if user.is_agent %}
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="is_internal" name="is_internal">
+          <label class="form-check-label" for="is_internal">Yalnızca IT ekibi görsün</label>
+        </div>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <aside class="col-lg-4">
+    <dl class="bg-white border rounded-3 p-4 mb-4">
+      <dt>Bildiren</dt><dd>{{ ticket.requester }}{% if ticket.requester.department %} ({{ ticket.requester.department }}){% endif %}</dd>
+      <dt>Görevli</dt><dd>{{ ticket.assignee|default:"Henüz üstlenilmedi" }}</dd>
+      <dt>Kategori</dt><dd>{{ ticket.get_category_display }}</dd>
+      <dt>Cihaz</dt><dd>{{ ticket.device|default:"Belirtilmedi" }}</dd>
+      <dt>Son tarih</dt><dd class="mb-0">{{ ticket.due_at|date:"j M Y H:i" }}</dd>
+    </dl>
+
+    {% if ticket.status == "RESOLVED" %}
+    <form method="post" action="{% url 'tickets:reopen' ticket.pk %}" class="bg-white border rounded-3 p-4">
+      {% csrf_token %}
+      <p class="mb-2">Sorun devam mı ediyor?</p>
+      <button class="btn btn-outline-secondary w-100">Kaydı yeniden aç</button>
+    </form>
+    {% elif user.is_agent %}
+    <div class="bg-white border rounded-3 p-4 d-grid gap-4">
+      {% if ticket.status == "NEW" %}
+      <form method="post" action="{% url 'tickets:claim' ticket.pk %}">{% csrf_token %}
+        <button class="btn btn-primary w-100">Kaydı üstlen</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'tickets:resolve' ticket.pk %}">{% csrf_token %}
+        <label class="form-label" for="resolution">Nasıl çözüldü?</label>
+        <textarea class="form-control mb-2" id="resolution" name="resolution" rows="3" maxlength="5000" required></textarea>
+        <button class="btn btn-primary w-100">Çözüldü olarak kapat</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{% url 'tickets:priority' ticket.pk %}">{% csrf_token %}
+        <label class="form-label" for="priority">Öncelik</label>
+        <div class="input-group">
+          <select class="form-select" id="priority" name="priority">
+            {% for value, label in priorities %}<option value="{{ value }}"{% if ticket.priority == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-outline-secondary">Değiştir</button>
+        </div>
+      </form>
+      {% if user.is_manager %}
+      <form method="post" action="{% url 'tickets:assign' ticket.pk %}">{% csrf_token %}
+        <label class="form-label" for="assignee">Görevli</label>
+        <div class="input-group">
+          <select class="form-select" id="assignee" name="assignee">
+            {% for agent in agents %}<option value="{{ agent.pk }}"{% if ticket.assignee_id == agent.pk %} selected{% endif %}>{{ agent }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-outline-secondary">Ata</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

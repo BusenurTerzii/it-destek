@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Arıza bildir · IT Destek{% endblock %}
+{% block content %}
+<div class="dar">
+  <h1 class="h3 mb-3">Arıza bildir</h1>
+  <form method="post" class="bg-white border rounded-3 p-4">
+    {% csrf_token %}
+    {% include "_form_fields.html" %}
+    <button class="btn btn-primary">Kaydı aç</button>
+    <a class="btn btn-link" href="{% url 'tickets:list' %}">Vazgeç</a>
+  </form>
+</div>
+{% endblock %}
