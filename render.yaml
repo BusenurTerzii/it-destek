@@ -1,0 +1,19 @@
+# Render ayarları. Gizli değerler buraya yazılmaz.
+services:
+  - type: web
+    name: it-destek
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: bash build.sh
+    startCommand: python -m gunicorn config.wsgi --workers 2
+    autoDeployTrigger: checksPass # GitHub'daki testler geçmeden yayınlanmaz
+    envVars:
+      - key: DEBUG
+        value: "0"
+      - key: DEMO_MODE
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL # Neon'dan alınır, Render panelinde sorulur
+        sync: false

@@ -5,4 +5,5 @@ _LETTERS = str.maketrans("ıİIçÇğĞöÖşŞüÜ", "iiiccggoossuu")
 
 def normalize(text):
     """"Yazıcı", "YAZICI" ve "yazici" aynı metne dönüşür."""
-    return text.translate(_LETTERS).lower()
+    # PostgreSQL metinde NUL karakterini kabul etmez
+    return text.replace("\x00", "").translate(_LETTERS).lower()

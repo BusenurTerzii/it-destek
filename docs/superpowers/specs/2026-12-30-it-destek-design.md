@@ -144,6 +144,7 @@ Arayüz Türkçedir ve telefonda da kullanılabilir. Durumlar yalnızca renkle d
 - Demo yöneticisi sistemdeki bütün kayıtları görür. Bu yüzden `DEMO_MODE=1` olan bir siteye gerçek veri girilmez.
 - Demo düğmeleri yalnızca `DEMO_MODE=1` iken görünür ve yalnızca `is_demo` kullanıcılarıyla giriş yapar.
 - Demo hesapları Django yönetim paneline giremez, parola değiştiremez.
+- Demo oturumu en fazla 24 saat sürer. Demo modu kapatılınca açık demo oturumları da sona erer.
 - Giriş sayfasında "Bu bir demodur, gerçek bilgi girmeyin" uyarısı bulunur.
 
 ## 12. Testler

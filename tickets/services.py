@@ -14,6 +14,7 @@ from .models import Ticket, TicketComment, TicketEvent
 
 Status = Ticket.Status
 Action = TicketEvent.Action
+MAX_TEXT = 5000
 
 
 class TicketError(Exception):
@@ -29,6 +30,15 @@ def _log(ticket, actor, action, old="", new=""):
     TicketEvent.objects.create(
         ticket=ticket, actor=actor, action=action, old_value=str(old), new_value=str(new)
     )
+
+
+def _clean(text, empty_message):
+    text = text.replace("\x00", "").strip()  # PostgreSQL metinde NUL karakterini kabul etmez
+    if not text:
+        raise TicketError(empty_message)
+    if len(text) > MAX_TEXT:
+        raise TicketError(f"Metin en fazla {MAX_TEXT} karakter olabilir.")
+    return text
 
 
 def create_ticket(requester, title, description, category, device=None):
@@ -90,9 +100,7 @@ def change_priority(ticket_id, priority, by):
 
 @transaction.atomic
 def resolve(ticket_id, resolution, by):
-    resolution = resolution.strip()
-    if not resolution:
-        raise TicketError("Sorunun nasıl çözüldüğünü yazın.")
+    resolution = _clean(resolution, "Sorunun nasıl çözüldüğünü yazın.")
     ticket = _locked(ticket_id)
     if ticket.status != Status.IN_PROGRESS:
         raise TicketError("Yalnızca işlemdeki kayıt çözülebilir.")
@@ -123,9 +131,7 @@ def reopen(ticket_id, by):
 
 
 def add_comment(ticket, author, body, is_internal=False):
-    body = body.strip()
-    if not body:
-        raise TicketError("Not boş olamaz.")
+    body = _clean(body, "Not boş olamaz.")
     return TicketComment.objects.create(
         ticket=ticket, author=author, body=body,
         is_internal=is_internal and author.is_agent,  # çalışan, ekip içi not yazamaz

@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,7 +20,9 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("SECRET_KEY ortam değişkeni tanımlı değil")
     SECRET_KEY = "yalnizca-gelistirme-icin-gizli-degil"
 
-ALLOWED_HOSTS = [h for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h]
+# Render kendi adresini RENDER_EXTERNAL_HOSTNAME ile verir. Özel alan adı ALLOWED_HOSTS'a yazılır.
+_hosts = os.environ.get("ALLOWED_HOSTS", "").split(",") + [os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")]
+ALLOWED_HOSTS = [host.strip() for host in _hosts if host.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -40,7 +43,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "accounts.middleware.DemoAdminBlock",
+    "accounts.middleware.DemoGuard",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -63,11 +66,15 @@ TEMPLATES = [
     },
 ]
 
+# Bilgisayarda SQLite, canlıda PostgreSQL (DATABASE_URL)
+if not DEBUG and not os.environ.get("DATABASE_URL"):
+    raise ImproperlyConfigured("DATABASE_URL ortam değişkeni tanımlı değil")
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{(BASE_DIR / 'db.sqlite3').as_posix()}",
+        conn_max_age=60,
+        conn_health_checks=True,  # uyuyan veritabanının kopardığı bağlantıyı yeniler
+    )
 }
 
 # Kullanıcı ve giriş
@@ -90,5 +97,30 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if not DEBUG:
+    # CSS ve JS dosyalarını WhiteNoise sunar. SecurityMiddleware'den hemen sonra gelmeli.
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
+    # Render, HTTPS'i kendi karşılar ve isteği bu başlıkla iletir
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 30 * 24 * 60 * 60
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # W021: HSTS "preload" listesine girmek zor geri alınır, bilerek açılmadı
+    SILENCED_SYSTEM_CHECKS = ["security.W021"]
+    # Hatalar Render'ın kayıt ekranında görünsün
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"console": {"class": "logging.StreamHandler"}},
+        "root": {"handlers": ["console"], "level": "WARNING"},
+    }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

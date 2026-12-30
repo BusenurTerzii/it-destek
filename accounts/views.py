@@ -26,4 +26,5 @@ def demo_login(request, role):
     demo.refresh_if_old()
     user = get_object_or_404(User, username=username, is_demo=True)
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    request.session.set_expiry(int(demo.MAX_AGE.total_seconds()))
     return redirect("tickets:list")

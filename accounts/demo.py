@@ -68,12 +68,15 @@ OPEN_PROGRESS = [1.4, 1.1, 0.9, 0.8, 0.65, 0.5, 0.45, 0.35, 0.3, 0.2, 0.12, 0.05
 
 def refresh_if_old():
     """Demo verisi yoksa veya bir günden eskiyse yeniler."""
-    manager = User.objects.filter(username=LOGIN_USERS["MANAGER"], is_demo=True).first()
-    if manager is None or timezone.now() - manager.date_joined > MAX_AGE:
-        try:
-            seed()
-        except IntegrityError:
-            pass  # başka bir ziyaretçi aynı anda yeniledi
+    try:
+        with transaction.atomic():
+            # Kilit: aynı anda gelen ikinci ziyaretçi, birincinin yenilemesini bekler
+            manager = User.objects.select_for_update().filter(
+                username=LOGIN_USERS["MANAGER"], is_demo=True).first()
+            if manager is None or timezone.now() - manager.date_joined > MAX_AGE:
+                seed()
+    except IntegrityError:
+        pass  # ilk kurulumda kilitlenecek satır yoktur, diğer ziyaretçi veriyi oluşturdu
 
 
 @transaction.atomic
