@@ -1,0 +1,22 @@
+:root {
+  --bs-body-bg: #f4f6f5;
+  --bs-body-color: #1d2a27;
+  --marka: #0f5c4d;
+  --marka-koyu: #0a4338;
+}
+.btn-primary {
+  --bs-btn-bg: var(--marka);
+  --bs-btn-border-color: var(--marka);
+  --bs-btn-hover-bg: var(--marka-koyu);
+  --bs-btn-hover-border-color: var(--marka-koyu);
+  --bs-btn-active-bg: var(--marka-koyu);
+  --bs-btn-active-border-color: var(--marka-koyu);
+}
+.form-control:focus, .btn:focus-visible {
+  border-color: var(--marka);
+  box-shadow: 0 0 0 .2rem rgb(15 92 77 / .25);
+}
+.ust-cubuk { background: var(--marka-koyu); }
+.giris { max-width: 24rem; }
+.form-control { background-color: #fff; }
+.form-control:focus { background-color: #fff; }
