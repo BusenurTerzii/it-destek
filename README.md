@@ -2,6 +2,8 @@
 
 Çalışanların arıza bildirdiği, IT ekibinin bu arızaları süresi içinde çözdüğü ve hangi cihazın kimde olduğunun takip edildiği bir web uygulaması. Django ile geliştirildi.
 
+**[Canlı demoyu dene](https://it-destek.onrender.com)**: Hesap açmadan, giriş sayfasındaki "olarak dene" düğmeleriyle üç rolden birini seç. Site uykudaysa ilk açılış bir dakikaya kadar sürebilir.
+
 ![Yönetici panosu](docs/screenshots/pano.png)
 
 ## Neler yapıyor?
