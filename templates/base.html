@@ -15,6 +15,7 @@
     <nav class="ust-menu d-flex gap-3 me-auto" aria-label="Ana menü">
       <a href="{% url 'tickets:list' %}"{% if request.resolver_match.app_name == "tickets" %} aria-current="page"{% endif %}>Arızalar</a>
       <a href="{% url 'devices:list' %}"{% if request.resolver_match.app_name == "devices" %} aria-current="page"{% endif %}>Cihazlar</a>
+      {% if user.is_manager %}<a href="{% url 'dashboard:index' %}"{% if request.resolver_match.app_name == "dashboard" %} aria-current="page"{% endif %}>Pano</a>{% endif %}
     </nav>
     <span>{{ user }} <span class="opacity-75">({{ user.get_role_display }})</span></span>
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}
@@ -29,5 +30,6 @@
   {% endfor %}
   {% block content %}{% endblock %}
 </main>
+{% block scripts %}{% endblock %}
 </body>
 </html>

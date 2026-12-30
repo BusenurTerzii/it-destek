@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Pano · IT Destek{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Pano</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="sayi"><span>Açık kayıt</span><strong>{{ open }}</strong><small>şu an</small></div></div>
+  <div class="col-6 col-lg-3"><div class="sayi"><span>Geciken</span><strong{% if late %} class="sla-late"{% endif %}>{{ late }}</strong>
+    <small>{% if late %}<a href="{% url 'tickets:list' %}">Listede en üstte</a>{% else %}şu an{% endif %}</small></div></div>
+  <div class="col-6 col-lg-3"><div class="sayi"><span>Süresinde çözülen</span><strong>{% if sla_percent is None %}-{% else %}%{{ sla_percent }}{% endif %}</strong><small>son 30 gün</small></div></div>
+  <div class="col-6 col-lg-3"><div class="sayi"><span>Ortalama çözüm</span><strong>{% if avg_resolution_hours is None %}-{% else %}{{ avg_resolution_hours }} saat{% endif %}</strong><small>son 30 gün</small></div></div>
+</div>
+
+<div class="row g-4">
+  <section class="col-lg-8">
+    <div class="bg-white border rounded-3 p-4">
+      <h2 class="h5">Açılan ve çözülen kayıtlar</h2>
+      <p class="text-secondary small">Son 30 gün, günlük</p>
+      {% if has_daily %}
+      <div class="grafik"><canvas id="gunluk" role="img" aria-label="Son 30 günde her gün açılan ve çözülen kayıt sayısı. Aynı veriler aşağıdaki tabloda."></canvas></div>
+      <details class="mt-3">
+        <summary>Tablo olarak göster</summary>
+        <table class="table table-sm mt-2 mb-0">
+          <thead><tr><th>Gün</th><th class="text-end">Açılan</th><th class="text-end">Çözülen</th></tr></thead>
+          <tbody>{% for day, opened, resolved in daily reversed %}<tr><td>{{ day|date:"j M" }}</td><td class="text-end">{{ opened }}</td><td class="text-end">{{ resolved }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </details>
+      {% else %}<p class="mb-0">Henüz veri yok.</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="col-lg-4">
+    <div class="bg-white border rounded-3 p-4">
+      <h2 class="h5">Kategoriye göre</h2>
+      <p class="text-secondary small">Son 30 günde açılanlar</p>
+      {% if categories %}
+      <table class="kategori">
+        <thead class="visually-hidden"><tr><th>Kategori</th><th>Oran</th><th>Kayıt</th></tr></thead>
+        <tbody>{% for label, total, width in categories %}
+        <tr><th scope="row">{{ label }}</th><td class="cubuk"><div style="width: {{ width }}%"></div></td><td>{{ total }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+      {% else %}<p class="mb-0">Henüz veri yok.</p>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if has_daily %}
+{{ chart|json_script:"gunluk-veri" }}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'pano.js' %}"></script>
+{% endif %}
+{% endblock %}
